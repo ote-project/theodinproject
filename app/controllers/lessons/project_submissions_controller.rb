@@ -6,7 +6,8 @@ module Lessons
     def index
       @project_submissions = Kaminari.paginate_array(
         project_submissions,
-        total_count: project_submissions.size
+        # WZ: No need to explicitly pass total_count here... Actually, should they be using `paginate_array` at all?
+        # total_count: project_submissions.size
       ).page(params[:page]).per(15)
     end
 

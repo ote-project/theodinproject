@@ -13,9 +13,9 @@
 ActiveRecord::Schema.define(version: 2021_05_12_034228) do
 
   # These are extensions that must be enabled in order to support this database
-  enable_extension "plpgsql"
+  # enable_extension "plpgsql"
 
-  create_table "active_admin_comments", id: :serial, force: :cascade do |t|
+  create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
     t.string "resource_type"
@@ -29,14 +29,14 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["resource_type", "resource_id"], name: "index_active_admin_comments_on_resource_type_and_resource_id"
   end
 
-  create_table "admin_flashes", id: :serial, force: :cascade do |t|
+  create_table "admin_flashes", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "message", limit: 255
     t.datetime "expires"
   end
 
-  create_table "courses", id: :serial, force: :cascade do |t|
+  create_table "courses", force: :cascade do |t|
     t.string "title", limit: 255
     t.text "description"
     t.datetime "created_at", null: false
@@ -44,28 +44,28 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.integer "position", null: false
     t.string "slug"
     t.string "identifier_uuid", default: "", null: false
-    t.integer "path_id"
+    t.bigint "path_id"
     t.index ["identifier_uuid"], name: "index_courses_on_identifier_uuid", unique: true
     t.index ["path_id"], name: "index_courses_on_path_id"
     t.index ["slug"], name: "index_courses_on_slug"
   end
 
   create_table "flags", force: :cascade do |t|
-    t.integer "flagger_id", null: false
+    t.bigint "flagger_id", null: false
     t.bigint "project_submission_id", null: false
-    t.text "reason", default: "", null: false
+    t.text "reason", null: false
     t.integer "status", default: 0, null: false
     t.integer "taken_action", default: 0, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.integer "resolved_by_id"
+    t.bigint "resolved_by_id"
     t.index ["flagger_id"], name: "index_flags_on_flagger_id"
     t.index ["project_submission_id"], name: "index_flags_on_project_submission_id"
   end
 
-  create_table "friendly_id_slugs", id: :serial, force: :cascade do |t|
+  create_table "friendly_id_slugs", force: :cascade do |t|
     t.string "slug", null: false
-    t.integer "sluggable_id", null: false
+    t.bigint "sluggable_id", null: false
     t.string "sluggable_type", limit: 50
     t.string "scope"
     t.datetime "created_at"
@@ -75,14 +75,14 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["sluggable_type"], name: "index_friendly_id_slugs_on_sluggable_type"
   end
 
-  create_table "lesson_completions", id: :serial, force: :cascade do |t|
-    t.integer "lesson_id"
-    t.integer "user_id"
+  create_table "lesson_completions", force: :cascade do |t|
+    t.bigint "lesson_id"
+    t.bigint "user_id"
     t.datetime "created_at"
     t.datetime "updated_at"
     t.string "lesson_identifier_uuid", default: "", null: false
-    t.integer "course_id"
-    t.integer "path_id"
+    t.bigint "course_id"
+    t.bigint "path_id"
     t.index ["course_id"], name: "index_lesson_completions_on_course_id"
     t.index ["lesson_id", "user_id"], name: "index_lesson_completions_on_lesson_id_and_user_id", unique: true
     t.index ["lesson_identifier_uuid"], name: "index_lesson_completions_on_lesson_identifier_uuid"
@@ -90,13 +90,13 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["user_id"], name: "index_lesson_completions_on_user_id"
   end
 
-  create_table "lessons", id: :serial, force: :cascade do |t|
+  create_table "lessons", force: :cascade do |t|
     t.string "title", limit: 255
     t.string "url", limit: 255
     t.integer "position", null: false
     t.text "description"
     t.boolean "is_project", default: false
-    t.integer "section_id", null: false
+    t.bigint "section_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "content"
@@ -115,7 +115,7 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.string "recipient_type", null: false
     t.bigint "recipient_id", null: false
     t.string "type", null: false
-    t.jsonb "params"
+    t.json "params"
     t.datetime "read_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
@@ -133,7 +133,7 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["prerequisite_id"], name: "index_path_prerequisites_on_prerequisite_id"
   end
 
-  create_table "paths", id: :serial, force: :cascade do |t|
+  create_table "paths", force: :cascade do |t|
     t.string "title"
     t.string "description"
     t.integer "position"
@@ -152,11 +152,11 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["discord_id"], name: "index_points_on_discord_id", unique: true
   end
 
-  create_table "project_submissions", id: :serial, force: :cascade do |t|
+  create_table "project_submissions", force: :cascade do |t|
     t.string "repo_url"
     t.string "live_preview_url", default: "", null: false
-    t.integer "user_id"
-    t.integer "lesson_id"
+    t.bigint "user_id"
+    t.bigint "lesson_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "is_public", default: true, null: false
@@ -170,10 +170,10 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["user_id"], name: "index_project_submissions_on_user_id"
   end
 
-  create_table "sections", id: :serial, force: :cascade do |t|
+  create_table "sections", force: :cascade do |t|
     t.string "title", limit: 255
     t.integer "position", null: false
-    t.integer "course_id", null: false
+    t.bigint "course_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "description"
@@ -183,7 +183,7 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["position"], name: "index_sections_on_position"
   end
 
-  create_table "success_stories", id: :serial, force: :cascade do |t|
+  create_table "success_stories", force: :cascade do |t|
     t.string "student_name"
     t.string "avatar_path_name"
     t.text "story_content"
@@ -193,8 +193,8 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "user_providers", id: :serial, force: :cascade do |t|
-    t.integer "user_id"
+  create_table "user_providers", force: :cascade do |t|
+    t.bigint "user_id"
     t.string "provider"
     t.string "uid"
     t.datetime "created_at", null: false
@@ -202,7 +202,7 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["user_id"], name: "index_user_providers_on_user_id"
   end
 
-  create_table "users", id: :serial, force: :cascade do |t|
+  create_table "users", force: :cascade do |t|
     t.string "email", limit: 255, default: "", null: false
     t.string "encrypted_password", limit: 255, default: "", null: false
     t.string "reset_password_token", limit: 255
@@ -223,7 +223,7 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.string "unconfirmed_email", limit: 255
     t.boolean "admin", default: false, null: false
     t.string "avatar"
-    t.integer "path_id", default: 1
+    t.bigint "path_id", default: 1
     t.boolean "banned", default: false, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
@@ -231,11 +231,11 @@ ActiveRecord::Schema.define(version: 2021_05_12_034228) do
     t.index ["username"], name: "index_users_on_username"
   end
 
-  create_table "votes", id: :serial, force: :cascade do |t|
+  create_table "votes", force: :cascade do |t|
     t.string "votable_type"
-    t.integer "votable_id"
+    t.bigint "votable_id"
     t.string "voter_type"
-    t.integer "voter_id"
+    t.bigint "voter_id"
     t.boolean "vote_flag"
     t.string "vote_scope"
     t.integer "vote_weight"

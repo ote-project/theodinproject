@@ -3,16 +3,19 @@
 # get it).
 
 default: &default
-  adapter: postgresql
-  username: <%= ENV['POSTGRES_USERNAME'] %>
-  password: <%= ENV['POSTGRES_PASSWORD'] %>
-  host: <%= ENV['POSTGRES_HOST'] || 'localhost' %>
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  timeout: 5000
+  adapter: mysql2
+  host: "localhost"
+  port: 3306
+  username: "theodinproject"
+  password: "12345678"
+  prepared_statements: true
+# pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+# timeout: 5000
 
 development: &development
   <<: *default
-  database: theodinproject_development
+  database: "theodinproject_development"
+  url: jdbc:mysql://localhost:3306/theodinproject_development?allowPublicKeyRetrieval=true&useSSL=false
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
@@ -20,15 +23,13 @@ development: &development
 # DO NOT PUT A REAL USERNAME AND PASSWORD IN THIS FILE
 test: &test
   <<: *default
-  database: <%= ENV['POSTGRES_TEST_DB'] || 'theodinproject_test' %>
+  database: "theodinproject_test"
+  url: jdbc:mysql://localhost:3306/theodinproject_test?allowPublicKeyRetrieval=true&useSSL=false
 
 production:
-  adapter: postgresql
-  encoding: unicode
-  database: db/production
-  pool: 10
-  username:
-  password:
+  <<: *default
+  database: "theodinproject_production"
+  url: jdbc:mysql://localhost:3306/theodinproject_production?allowPublicKeyRetrieval=true&useSSL=false
 
 cucumber:
   <<: *test

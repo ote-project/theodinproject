@@ -3,7 +3,7 @@ class AdminFlash < ApplicationRecord
   validates :expires, presence: true
 
   def self.unexpired_messages
-    order('created_at desc').where('expires >= ?', Time.now)
+    order('created_at desc').where(expires: Time.now..)
   end
 
   def self.showable_messages(disabled_flash_ids)

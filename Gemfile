@@ -27,7 +27,12 @@ gem 'octokit', '~> 4.21'
 gem 'omniauth-github'
 gem 'omniauth-google-oauth2'
 gem 'omniauth-rails_csrf_protection'
-gem 'pg', '~> 1.2'
+# gem 'pg', '~> 1.2'
+
+git 'git@github.com:zhangwen0411/activerecord-jdbc-adapter.git', branch: 'dse-61-stable' do
+  gem 'activerecord-jdbcmysql-adapter', :platform => :jruby
+end
+
 gem 'premailer-rails', '~> 1.11'
 gem 'puma'
 gem 'rack-attack'
@@ -61,13 +66,18 @@ group :development, :test, :docker do
 end
 
 group :development, :docker do
-  gem 'better_errors'
+  # gem 'better_errors'
   gem 'binding_of_caller', '~> 1.0'
-  gem 'derailed'
+  # gem 'derailed'
   gem 'letter_opener', '~> 1.4'
   gem 'listen'
   gem 'reek'
   gem 'rubocop', '>= 1.12.1', require: false
   gem 'rubocop-performance', '>= 1.10.2', require: false
   gem 'web-console'
+end
+
+group :test do
+  gem "database_cleaner", "~> 1.8"
+  gem "database_cleaner-active_record"
 end
