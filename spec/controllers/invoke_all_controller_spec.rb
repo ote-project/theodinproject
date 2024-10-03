@@ -32,9 +32,12 @@ module DseHelpers
     swap_in_params(sym_params) do
       dr.start do
         suppress_and_print(ActiveRecord::RecordNotFound, ActiveRecord::SerializationTypeMismatch) do
-          # Sign in symbolic user.
-          user_id = Dse::get_input_int("user_id")
-          sign_in User.find(user_id), scope: :user
+          user = User.find_by(id: Dse::get_input_int("user_id"))
+          # Sign in symbolic user if found in the database; otherwise, treat the user as logged-out.
+          # This scheme for treating logged-out users works well with the current policy generation
+          # scheme---the fact that the `SELECT * FROM users` query returns nothing will simply not
+          # show up in the conditioned query.
+          sign_in(user, scope: :user) unless user.nil?
 
           get_kwargs[:params] = sym_params
           get action, **get_kwargs
