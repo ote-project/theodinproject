@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -e
+
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$DIR/.."
+
+mysqld &
+while ! mysqladmin ping --silent; do  # Wait for MySQL server to start.
+  sleep 1
+  if ! pgrep -x "mysqld" > /dev/null; then
+    cat /var/log/mysql/*.log
+    exit 1
+  fi
+done
+
+mysql <<EOF
+  CREATE USER 'theodinproject'@'localhost' IDENTIFIED WITH mysql_native_password BY '12345678';
+  GRANT ALL PRIVILEGES ON \`theodinproject_%\`.* TO 'theodinproject'@'localhost';
+  CREATE DATABASE \`theodinproject_test\`;
+  ALTER DATABASE \`theodinproject_test\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs;
+EOF
+
+RAILS_ENV=test bin/rake db:schema:load
+
