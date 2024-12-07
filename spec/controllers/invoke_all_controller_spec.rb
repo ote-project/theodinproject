@@ -243,89 +243,48 @@ module FriendlyId
 end
 #endregion
 
-describe StaticPagesController, type: :controller do
-  include DseHelpers
-
-  describe '#success_stories' do
-    it 'runs' do
-      run_test :success_stories, {}
-    end
+##
+# Declares a controller action for policy extraction.  See usage examples at the end of this file.
+def declare_handler(controller, *action_spec)
+  action_snippets = action_spec.map do |action_name, params, run_test_options|
+    params_code = params.map { |param_name, input_name, type|
+      "#{param_name}: Dse::get_input_#{type}(\"#{input_name}\")"
+    }.join(", ")
+    run_test_options_code = run_test_options.map { |k, v| "#{k}: #{v.inspect}" }.join(", ")
+    run_test_options_code = ", #{run_test_options_code}" unless run_test_options_code.empty?
+    <<~RUBY
+      describe "##{action_name}" do
+        it "runs" do
+          sym_params = { #{params_code} }.freeze
+          run_test :#{action_name}, sym_params#{run_test_options_code}
+        end
+      end
+    RUBY
   end
 
-  describe '#about' do
-    it 'runs' do
-      run_test :about, {}
+  eval <<~RUBY
+    describe #{controller}, type: :controller do
+      include DseHelpers
+      render_views
+
+      #{action_snippets.join("\n")}
     end
-  end
+  RUBY
 end
 
-describe SitemapController, type: :controller do
-  include DseHelpers
-
-  describe '#index' do
-    it 'runs' do
-      run_test :index, {}, format: :xml
-    end
-  end
-end
-
-describe PathsController, type: :controller do
-  include DseHelpers
-
-  describe '#show' do
-    it 'runs' do
-      sym_params = { id: Dse::get_input_str('path_id') }.freeze
-      run_test :show, sym_params
-    end
-  end
-
-  describe '#index' do
-    it 'runs' do
-      run_test :index, {}
-    end
-  end
-end
-
-describe CoursesController, type: :controller do
-  include DseHelpers
-
-  describe '#show' do
-    it 'runs' do
-      sym_params = { path_id: Dse::get_input_str('path_id'), id: Dse::get_input_str('course_id')  }.freeze
-      run_test :show, sym_params
-    end
-  end
-end
-
-describe LessonsController, type: :controller do
-  include DseHelpers
-
-  describe '#show' do
-    it 'runs' do
-      sym_params = { path_id: Dse::get_input_str('path_id'), course_id: Dse::get_input_str('course_id'),
-                     id: Dse::get_input_str('lesson_id') }.freeze
-      run_test :show, sym_params
-    end
-  end
-end
-
-describe UsersController, type: :controller do
-  include DseHelpers
-
-  describe '#show' do
-    it 'runs' do
-      run_test :show, {}
-    end
-  end
-end
-
-describe Lessons::ProjectSubmissionsController, type: :controller do
-  include DseHelpers
-
-  describe '#index' do
-    it 'runs' do
-      sym_params = { lesson_id: Dse::get_input_str('lesson_id') }.freeze
-      run_test :index, sym_params
-    end
-  end
-end
+declare_handler StaticPagesController,
+                [:success_stories, [], {}],
+                [:about, [], {}]
+declare_handler SitemapController,
+                [:index, [], {format: :xml}]
+declare_handler PathsController,
+                [:show, [[:id, :path_id, :str]], {}],
+                [:index, [], {}]
+declare_handler CoursesController,
+                [:show, [[:path_id, :path_id, :str], [:id, :course_id, :str]], {}]
+declare_handler LessonsController,
+                [:show, [[:path_id, :path_id, :str], [:course_id, :course_id, :str], [:id, :lesson_id, :str]], {}]
+declare_handler UsersController,
+                [:show, [], {}]
+declare_handler Lessons::ProjectSubmissionsController,
+                [:index, [[:lesson_id, :lesson_id, :str]], {}]
