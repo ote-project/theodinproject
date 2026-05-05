@@ -51,3 +51,7 @@ To find out more about how you can contribute, please read our [contributing gui
 
 ---
 Created by [Erik Trautman](http://www.github.com/eriktrautman)
+
+## This Branch
+
+This branch contains a lightly modified version of The Odin Project for use with Ote.
